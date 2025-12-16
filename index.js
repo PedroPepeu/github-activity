@@ -42,8 +42,19 @@ const main = async () => {
       console.log("No public events found for this user.");
     } else {
       console.log(`Output: Found ${response.data.length} events.`);
-      const eventSize = await askQuestion(
-        `How many lines do you want to see?\n(0-${response.data.length})\n`,
+
+      let eventSize; // Define outside to use in condition
+      do {
+        const answer = await askQuestion(
+          `How many lines do you want to see? (1-${response.data.length})\n`,
+        );
+        eventSize = parseInt(answer);
+
+        // Loop while the input is NOT valid
+      } while (
+        isNaN(eventSize) ||
+        eventSize <= 0 ||
+        eventSize > response.data.length
       );
 
       response.data.slice(0, eventSize).forEach((event) => {
@@ -61,4 +72,8 @@ const main = async () => {
   }
 };
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = { main };
